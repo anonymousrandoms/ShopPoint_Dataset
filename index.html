@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopPoint: A Skeleton Dataset of Pointing Gestures in Customer-Shopkeeper Interactions</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="badge">Anonymous review page</div>
+    <h1>ShopPoint: A Skeleton Dataset of Pointing Gestures in Customer-Shopkeeper Interactions</h1>
+    <p class="subtitle">Dataset description and usage notes for paper review.</p>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#collection">Data collection</a>
+      <a href="#description">Dataset description</a>
+      <a href="#download">Download</a>
+      <a href="#howto">How to use</a>
+      <a href="#license">License</a>
+      <a href="#reference">Reference</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>This page introduces the <strong>ShopPoint Dataset</strong>, a skeleton dataset of pointing gestures in customer–shopkeeper interactions.</p>
+<p>This dataset is collected in a simulated camera shop scenario, containing <strong>61 one-to-one customer–shopkeeper interactions</strong> and <strong>2,959 annotated pointing gestures</strong>. It contains two parts:</p>
+<p>1) The skeleton data of the original interactions from <strong>15 sensors</strong>.</p>
+<p>2) The skeleton-based pointing recognition dataset with pointing gestures and non-pointing actions.</p>
+<p>Additionally, videos &amp; audio of <strong>9 interactions</strong> are provided as examples of the interaction procedures. The figure below illustrates various forms of pointing gestures from ShopPoint: straight-arm pointing (left), bent-arm pointing (middle) and hand-only pointing (right).</p>
+<img src="assets/images/overview.png" alt="Overview" style="max-width:900px;width:100%;height:auto;display:block;margin:0 auto;border-radius:10px;">
+  
+</section>
+
+  <section id="collection">
+    <h2>Data collection and annotation</h2>
+
+    <p>The collection and annotation of ShopPoint aim to accurately capture pointing gestures for analyzing pointing-form usage and for evaluating recognition of diverse pointing forms used in service scenarios.</p>
+<p>A camera shop was selected as a representative service scenario. Participants were hired to role-play as shopkeepers and customers in one-to-one camera-selling interactions, which allowed observation of realistic customer–service interactions while capturing pointing gestures in a controlled setting.</p>
+<p>Six main categories of information were annotated for each pointing.
+  <img src="assets/images/annotations.png" alt="Overview" style="max-width:900px;width:100%;height:auto;display:block;margin:0 auto;border-radius:10px;">
+
+</p>
+  </section>
+
+  <section id="description">
+    <h2>Dataset description</h2>
+    <h3>Original interaction skeleton data (HDF5)</h3>
+<p>The skeleton data of the original interactions contains <strong>61 files</strong>, each containing data from one interaction. The data is saved in <strong>HDF5</strong> format, containing the following key–value pairs:</p>
+<ul>
+<li><code>pointing_window_times</code>: <code>[start_of_raising, end_of_holding, end_of_raising]</code></li>
+<li><code>pointing_window_annotations</code>: <code>str</code></li>
+</ul>
+<p>These two lists are the annotated timing and label of pointing gestures in the interaction.</p>
+<ul>
+<li><code>skp_timestamps_fused</code>: <code>ndarray</code>, shape <code>[t,]</code></li>
+<li><code>skp_skeletons_fused</code>: <code>ndarray</code>, shape <code>[t, 32, 3]</code></li>
+<li><code>cus_timestamps_fused</code>: <code>ndarray</code>, shape <code>[t,]</code></li>
+<li><code>cus_skeletons_fused</code>: <code>ndarray</code>, shape <code>[t, 32, 3]</code></li>
+</ul>
+<p>These are the fused skeletons of shopkeeper and customer. We averaged data from each sensor to fuse the data.</p>
+<ul>
+<li><code>skp_timestamps_azure01</code> to <code>skp_timestamps_azure15</code>: <code>ndarray</code>, shape <code>[t,]</code></li>
+<li><code>skp_skeletons_azure01</code> to <code>skp_skeletons_azure15</code>: <code>ndarray</code>, shape <code>[t, 32, 3]</code></li>
+<li><code>skp_confidences_azure01</code> to <code>skp_confidences_azure15</code>: <code>ndarray</code>, shape <code>[t, 32]</code></li>
+<li><code>cus_timestamps_azure01</code> to <code>cus_timestamps_azure15</code>: <code>ndarray</code>, shape <code>[t,]</code></li>
+<li><code>cus_skeletons_azure01</code> to <code>cus_skeletons_azure15</code>: <code>ndarray</code>, shape <code>[t, 32, 3]</code></li>
+<li><code>cus_confidences_azure01</code> to <code>cus_confidences_azure15</code>: <code>ndarray</code>, shape <code>[t, 32]</code></li>
+</ul>
+<p>These are the original data from each sensor (<code>azureXX</code> indicates which sensor the data is from). Note that timestamps for each sensor may not be continuous.</p>
+<p>The skeleton consists of <strong>32 joints</strong> in 3D <code>(x, y, z)</code>, stored as an array of shape <code>[t, 32, 3]</code>. (Joint order link to be added.)</p>
+<h3>Skeleton-based pointing recognition dataset (Pickle + HDF5)</h3>
+<p>We provide two formats for the skeleton-based pointing recognition dataset: <strong>pickle</strong> and <strong>HDF5</strong>.</p>
+<p><strong>Pickle format (directly usable with mmaction2):</strong></p>
+<p>&lt;pre&gt;&lt;code&gt;{
+  &amp;#x27;split&amp;#x27;: { splitID: list },
+  &amp;#x27;annotations&amp;#x27;: [
+    { &amp;#x27;frame_dir&amp;#x27;: str, &amp;#x27;keypoint&amp;#x27;: np.ndarray, &amp;#x27;label&amp;#x27;: int, &amp;#x27;total_frames&amp;#x27;: int }
+  ]
+}&lt;/code&gt;&lt;/pre&gt;</p>
+<ul>
+<li><code>split</code>: the person split of the data, a list of <code>frame_dir</code>. Each split is like <code>fv_skp1_train</code>, labeling whose data (<code>skp1</code> ~ <code>cus10</code>) is for which set (train/val/test).</li>
+<li><code>annotations</code>: skeleton data indexed by <code>frame_dir</code></li>
+<li><code>frame_dir</code>: the action’s ID</li>
+<li><code>label</code>: <code>0</code> for non-pointing actions, <code>1</code> for pointing gestures</li>
+<li><code>total_frames</code>: the length of the skeleton sequence (fixed length <strong>60</strong> frames)</li>
+<li><code>keypoint</code>: skeleton joints array, shape <code>[60, 32, 3]</code></li>
+</ul>
+<p>If you cannot load the pickle file correctly, please use the HDF5 file instead.</p>
+<p><strong>HDF5 format (key–value pairs):</strong></p>
+<ul>
+<li><code>fv_skp1_train</code> ~ <code>fv_cus10_train</code>: list</li>
+<li><code>fv_skp1_val</code> ~ <code>fv_cus10_val</code>: list</li>
+<li><code>fv_skp1_test</code> ~ <code>fv_cus10_test</code>: list</li>
+</ul>
+<p>These are the person splits for LOOCV training; each split is a list of <code>frame_dir</code>.</p>
+<p>Skeleton annotations:</p>
+<ul>
+<li><code>frame_dir</code>: list, length <strong>5298</strong></li>
+<li><code>keypoint</code>: ndarray, shape <code>[5298, 60, 32, 3]</code></li>
+<li><code>labels</code>: list, length <strong>5298</strong></li>
+</ul>
+<p><code>labels</code> uses <code>0</code> for non-pointing actions and <code>1</code> for pointing gestures.</p>
+<h3>Interaction examples (video + audio)</h3>
+<p>Videos and audio of <strong>9 interactions</strong> are released with annotations (participants agreed to release them). Videos/audio are saved in <strong>rosbag</strong> files; annotations are saved in <strong>tmv</strong> files in YAML format. The name of each bag file corresponds to the skeleton pickle file with the same name.</p>
+<p><strong>ROS topics</strong></p>
+<ul>
+<li>Video: <code>/video_1/image</code> ~ <code>/video_5/image</code> (type: <code>sensor_msgs/CompressedImage</code>)</li>
+<li>Audio: <code>/audo_topic</code> (type: <code>rospy_tutorials/HeaderString</code>)</li>
+<li>Skeletons:</li>
+<li><code>/skeleton_32</code> (type: <code>sensor_msgs/PointCloud</code>)</li>
+<li><code>/skeleton_32_maker</code> (type: <code>visualization_msgs/Marker</code>)</li>
+</ul>
+<p>See <strong>How to use</strong> for replay tips.</p>
+  </section>
+
+  <section id="download">
+    <h2>Download</h2>
+    <p>(Downloading will be available soon.)</p>
+<ul>
+<li>Skeleton data from original interactions (<strong>~3.67 GB</strong>)</li>
+<li>Skeleton data for pointing recognition (<strong>pickle ~527 MB</strong>; <strong>HDF5 ~238 MB</strong>)</li>
+<li>Interaction examples (<strong>~39.6 GB</strong>)</li>
+<li>Other data, such as the audio and speech, can be made avaliable by directly contacting the authors.</li>
+
+</ul>
+  </section>
+
+  <section id="howto">
+    <h2>How to use</h2>
+    <p>Below is a short example of loading the skeleton data:</p>
+    <p>import h5py</p>
+      <p>import pickle</p>
+
+        <p>with h5py.File('ShopPoint_skeleton_for_pointing_recognition.h5';, 'r') as f:</p>
+          <p>data = {key: [item.decode() if isinstance(item, bytes) else item
+                  for item in f[key][()]] for key in f.keys()}</p>
+
+                  <p>data = pickle.load(open('ShopPoint_skeleton_for_pointing_recognition.pkl', 'rb'))<p></p>
+<p>We recommend using the TAMSVIZ tool to replay the video and audio data. You can load the bags and the annotations from the tool. To play the audio, use:</p>
+<ul>
+<li><code>playAudioStream.py</code> (Downloading will be available soon.)</li>
+</ul>
+  </section>
+
+  <section id="license">
+    <h2>License</h2>
+    <p>The datasets are free to use for <strong>research purposes only</strong>. If you use the data in your work, please cite the reference paper below.</p>
+  </section>
+
+  <section id="reference">
+    <h2>Reference</h2>
+    <p>(Will be available soon…)</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Currently unavaliable. Please create an issue if you have any question about the dataset.</p>
+  </section>
+
+  <div class="footer">
+    <p>Last updated: 2025-12-16</p>
+  </div>
+</main>
+</body>
+</html>
