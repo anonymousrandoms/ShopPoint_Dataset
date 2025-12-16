@@ -1,5 +1,5 @@
-This page contains the basic information of ShopPoint. 
+This page contains the basic information about ShopPoint. 
 
 The Download links will be released after the review process. 
 
-Please leave a issuse if you have any question about the dataset.
+Please create an issue if you have any questions about the dataset.
